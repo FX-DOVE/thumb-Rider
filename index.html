@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Thumb Rider - GTA Edition</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts for that GTA feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
+    
+    <!-- DEBUG CONSOLE -->
+    <div id="debug-console" style="position:fixed; bottom:0; left:0; width:100%; height:150px; background:rgba(0,0,0,0.8); color:lime; font-family:monospace; font-size:12px; overflow:auto; z-index:9999; pointer-events:none; display:none;"></div>
+    <script>
+        const debugConsole = document.getElementById('debug-console');
+        function logToScreen(msg, type='log') {
+            debugConsole.style.display = 'block';
+            const line = document.createElement('div');
+            line.style.color = type === 'error' ? 'red' : 'lime';
+            line.textContent = `[${type.toUpperCase()}] ${msg}`;
+            debugConsole.appendChild(line);
+            console[type](msg);
+        }
+        window.onerror = function(msg, url, line) {
+            logToScreen(`${msg} at ${url}:${line}`, 'error');
+            return false;
+        };
+        window.addEventListener('unhandledrejection', function(event) {
+            logToScreen(`Unhandled Rejection: ${event.reason}`, 'error');
+        });
+        // Override console.log
+        const oldLog = console.log;
+        console.log = function(...args) {
+            oldLog.apply(console, args);
+            logToScreen(args.join(' '));
+        };
+    </script>
+
+    <!-- Three.js CDN -->
+    <script async src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+</head>
+<body>
+    <div id="game-container"></div>
+    
+    <div id="ui-layer">
+        <div id="score-board">
+            <div class="hud-text" id="score">SCORE: 0</div>
+            <div class="hud-text" id="stage">STAGE: 1</div>
+            <div class="hud-text" id="speed">0 MPH</div>
+        </div>
+        
+        <div id="level-up-msg">LEVEL UP!</div>
+        
+        <button id="brake-btn">BRAKE</button>
+
+        <div id="start-screen" class="screen active">
+            <h1 class="logo">THUMB<br>RIDER</h1>
+            <div id="start-high-score">BEST: 0</div>
+            <div id="start-prompt" class="blink">SELECT DIFFICULTY</div>
+        <div id="difficulty-select">
+            <button class="diff-btn easy" data-diff="easy">EASY</button>
+            <button class="diff-btn medium" data-diff="medium">MEDIUM</button>
+            <button class="diff-btn hard" data-diff="hard">HARD</button>
+        </div>
+        </div>
+
+        <div id="game-over-screen" class="screen">
+            <h1 class="wasted">WASTED</h1>
+            <p id="final-score">SCORE: 0</p>
+            <div id="game-over-high-score">BEST: 0</div>
+            <button id="restart-btn" class="gta-btn">TRY AGAIN</button>
+        </div>
+    </div>
+
+    <script type="module" src="game.js?v=12"></script>
+</body>
+</html>
